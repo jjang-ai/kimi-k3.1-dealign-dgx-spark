@@ -21,16 +21,33 @@ bash scripts/launch_kimi_spark.sh start 4x-kimi-dflash2-vl
 # 2. Interactive Single-Stream + DFlash2 (Text-Only, Maximum Speculative Context)
 bash scripts/launch_kimi_spark.sh start 4x-kimi-dflash2-text
 
-# 3. High-Concurrency Pure Autoregressive + Full Vision (Up to 256K FP8 KV Context)
+# 3. 512K Context (DCP=4 Sharded FP8 MLA KV) + High-Concurrency Pure AR + Full Vision
+bash scripts/launch_kimi_spark.sh start 4x-kimi-dcp4-512k-vl
+
+# 4. High-Concurrency Pure Autoregressive + Full Vision (Up to 256K FP8 KV Context)
 bash scripts/launch_kimi_spark.sh start 4x-kimi-ar-vl
 
-# 4. Strict Native Q8/Q6 Precision Mode
+# 5. Strict Native Q8/Q6 Precision Mode
 KIMI_ONLINE_NVFP4=0 bash scripts/launch_kimi_spark.sh start 4x-kimi-dflash2-vl
 
 # Check cluster status or stop all ranks
 bash scripts/launch_kimi_spark.sh status
 bash scripts/launch_kimi_spark.sh stop
 ```
+
+## Measured Throughput (`4× NVIDIA DGX Spark`, Full 93-Layer `405.93 GB` VL Bundle)
+
+| Workload / Mode | Steady-State | End-to-End | Notes |
+|---|---:|---:|---|
+| **`DFlash2` Easy Code (TypeScript, `T=0`)** | **`35.07 tok/s`** | `32.62 tok/s` | `w=6` (`τ = 4.85`, `2.83×` over Pure AR) |
+| **`DFlash2` Structured JSON (`T=0`)** | **`33.25 tok/s`** | `31.12 tok/s` | `w=6` (`τ = 4.58`) |
+| **`DFlash2` Python Code (`T=0`)** | **`28.60 tok/s`** | `26.86 tok/s` | `w=5` (`τ = 3.95 – 4.55`) |
+| **`DFlash2` Math Proofs (`T=0`)** | **`28.15 tok/s`** | `26.11 tok/s` | `w=5` (`τ = 4.40`) |
+| **`DFlash2` Extended Thinking (`effort="high"`)** | **`27.98 tok/s`** | `26.58 tok/s` | Peak **`35.27 tok/s`** |
+| **`DFlash2` Technical Prose (`T=0.6`)** | **`18.57 tok/s`** | `18.01 tok/s` | `w=5` |
+| **Pure Autoregressive (`B=1`, `DCP=4`)** | **`12.79 tok/s`** | `12.40 tok/s` | `78.2 ms/tok` across 93 layers |
+| **Raw Cold Prefill (`0%` RadixCache, `8K`–`16K`)** | **`573.5 tok/s`** | `573.5 tok/s` | `18,570` tokens in `32.38s` (`CHUNK_OVERRIDE=4096`) |
+| **Long-Context `DCP=4` (`32K` Cold Needle)** | **`484.6 tok/s`** | `100%` exact | Zero MLA KV duplication across 4 Sparks (`512K` max context) |
 
 ## OpenAI-Compatible API Usage
 

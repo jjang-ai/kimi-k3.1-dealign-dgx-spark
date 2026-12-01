@@ -183,7 +183,7 @@ patch_file(
             '                    torch.cuda.empty_cache()\n'
             '            _jt_gc.collect(); torch.cuda.empty_cache()\n'
             '            logger.info("[kimi-jangt] Online Group-16 NVFP4 (%s) reclaimed %.2f GiB/Spark!", _nv_mode, _nv_saved / (1024 ** 3))',
-        ),
+        ), ("        if is_kimi_k31(config) and get_parallel().attn_dcp_size > 1:\n            set_dsa_shards_index_k()", "        if is_kimi_k31(config) and get_parallel().attn_dcp_size > 1 and (not torch.cuda.is_available() or torch.cuda.get_device_capability()[0] != 12):\n            set_dsa_shards_index_k()"),
     ],
 )
 

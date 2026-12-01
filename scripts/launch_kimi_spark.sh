@@ -46,7 +46,7 @@ DFLASH_DRAFT_TOKENS="${DFLASH_DRAFT_TOKENS:-5}"
 DFLASH_WINDOW="${DFLASH_WINDOW:-1024}"
 KIMI_FUSED_ATTN_RES="${KIMI_FUSED_ATTN_RES:-1}"
 RAGGED_VERIFY_MODE="${RAGGED_VERIFY_MODE:-static}"
-MAMBA_RATIO="${MAMBA_RATIO:-0.18}"
+MAMBA_RATIO="${MAMBA_RATIO:-0.05}"
 MAMBA_SSM_DTYPE="${MAMBA_SSM_DTYPE:-bfloat16}"
 ENABLE_PROFILER="${ENABLE_PROFILER:-0}"
 
@@ -77,7 +77,7 @@ fi
 SPEC_ARGS=""
 KV_DTYPE="${KV_DTYPE_OVERRIDE:-fp8_e4m3}"
 LANGUAGE_ONLY="${LANGUAGE_ONLY:-0}"
-MEMFRAC="${MEMFRAC_OVERRIDE:-0.942}"
+MEMFRAC="${MEMFRAC_OVERRIDE:-0.935}"
 CTX="${CTX_OVERRIDE:-$DEFAULT_CTX}"
 MAX_TOTAL_TOKENS="${MAX_TOTAL_TOKENS_OVERRIDE:-$CTX}"
 MAX_MAMBA_SLOTS="${MAX_MAMBA_SLOTS_OVERRIDE:-$DEFAULT_MAMBA_SLOTS}"
@@ -109,6 +109,28 @@ case "$PROFILE" in
         LANGUAGE_ONLY="${LANGUAGE_ONLY_OVERRIDE:-1}"
         MAXREQ="${MAXREQ_OVERRIDE:-8}"
         GRAPH_ARGS="${GRAPH_ARGS_OVERRIDE:---cuda-graph-backend-decode full --cuda-graph-max-bs-decode 8 --cuda-graph-backend-prefill disabled}"
+        ;;
+    4x-kimi-dcp4-512k-vl)
+        SPEC_ARGS=""
+        LANGUAGE_ONLY="${LANGUAGE_ONLY_OVERRIDE:-0}"
+        MEMFRAC="${MEMFRAC_OVERRIDE:-0.922}"
+        CTX="${CTX_OVERRIDE:-524288}"
+        MAX_TOTAL_TOKENS="${MAX_TOTAL_TOKENS_OVERRIDE:-$CTX}"
+        MAX_MAMBA_SLOTS="${MAX_MAMBA_SLOTS_OVERRIDE:-16}"
+        MAXREQ="${MAXREQ_OVERRIDE:-12}"
+        GRAPH_ARGS="${GRAPH_ARGS_OVERRIDE:---cuda-graph-backend-decode full --cuda-graph-max-bs-decode 8 --cuda-graph-backend-prefill disabled}"
+        EXTRA_ARGS="--dcp-size 4 --dcp-comm-backend ag_rs ${EXTRA_ARGS:-}"
+        ;;
+    4x-kimi-dcp4-512k-text)
+        SPEC_ARGS=""
+        LANGUAGE_ONLY="${LANGUAGE_ONLY_OVERRIDE:-1}"
+        MEMFRAC="${MEMFRAC_OVERRIDE:-0.922}"
+        CTX="${CTX_OVERRIDE:-524288}"
+        MAX_TOTAL_TOKENS="${MAX_TOTAL_TOKENS_OVERRIDE:-$CTX}"
+        MAX_MAMBA_SLOTS="${MAX_MAMBA_SLOTS_OVERRIDE:-16}"
+        MAXREQ="${MAXREQ_OVERRIDE:-12}"
+        GRAPH_ARGS="${GRAPH_ARGS_OVERRIDE:---cuda-graph-backend-decode full --cuda-graph-max-bs-decode 8 --cuda-graph-backend-prefill disabled}"
+        EXTRA_ARGS="--dcp-size 4 --dcp-comm-backend ag_rs ${EXTRA_ARGS:-}"
         ;;
     *)
         echo "Unknown profile: $PROFILE" >&2
