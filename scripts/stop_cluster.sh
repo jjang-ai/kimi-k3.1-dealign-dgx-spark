@@ -14,6 +14,6 @@ source "$FLEET_CONF"
 for r in 0 1 2 3; do
   ssh_var="RANK${r}_SSH"
   host="${!ssh_var}"
-  ssh -o StrictHostKeyChecking=no "$host" "killall -q -w k3front k3gb10_rank || true"
+  ssh -n -o StrictHostKeyChecking=no "$host" "killall -q -w k3front k3gb10_rank || true"
 done
 echo "Stopped k3gb10 cluster."
