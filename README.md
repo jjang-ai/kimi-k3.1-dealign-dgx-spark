@@ -155,7 +155,7 @@ ANTHROPIC_BASE_URL=http://10.10.100.2:8000 ANTHROPIC_API_KEY=local claude --mode
 | `reasoning_effort` | **`"max"`** | `"max"`, `"high"`, `"low"`, or `"none"` (disables `<think>` channel; also accepts `chat_template_kwargs.thinking: false` or `thinking.type: "disabled"`) |
 | `tool_choice` | **`"auto"`** (when `tools` provided) | `"auto"`, `"required"` / `"any"`, `"none"`, or forced function `{"type": "function", "function": {"name": "..."}}` |
 | `max_tokens` | `16384` | Max generated tokens (`max_completion_tokens` / `max_output_tokens` also accepted) |
-| `temperature` / `top_p` | `0.6` / `0.95` | Recommended `0.6` / `0.95` (`frequency_penalty: 0.05` optional for very long CoT); `0.0` for deterministic greedy |
+| `temperature` / `top_p` | `1.0` (`0.6` instant) / `0.95` | Defaults to `1.0` / `0.95` in thinking mode and `0.6` / `0.95` when thinking is disabled; `0.0` for deterministic greedy |
 | `use_dflash` / `adaptive_dflash` / `copy_draft` | `true` / `true` / `true` | Controls lossless `DFlash2` (`K ∈ {2..6}`) and 4-gram `COPY=1` speculative drafting |
 | `cache_prompt` | `true` | Enables Hybrid Zero-Copy Radix DSA + KDA + `DFlash2` + Vision Prefix Cache |
 
